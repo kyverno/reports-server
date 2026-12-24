@@ -146,7 +146,10 @@ func (p *ephrStore) Create(ctx context.Context, obj runtime.Object, createValida
 	if !isDryRun {
 		r, err := p.createEphr(ctx, ephr)
 		if err != nil {
-			return nil, errors.NewAlreadyExists(utils.EphemeralReportsGR, ephr.Name)
+			if errors.IsAlreadyExists(err) {
+				return nil, errors.NewAlreadyExists(utils.EphemeralReportsGR, ephr.Name)
+			}
+			return nil, err
 		}
 		if err := p.broadcaster.Action(watch.Added, r); err != nil {
 			klog.ErrorS(err, "failed to broadcast event")
