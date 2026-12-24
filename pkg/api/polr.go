@@ -146,7 +146,10 @@ func (p *polrStore) Create(ctx context.Context, obj runtime.Object, createValida
 	if !isDryRun {
 		r, err := p.createPolr(ctx, polr)
 		if err != nil {
-			return nil, errors.NewAlreadyExists(utils.PolicyReportsGR, polr.Name)
+			if errors.IsAlreadyExists(err) {
+				return nil, errors.NewAlreadyExists(utils.PolicyReportsGR, polr.Name)
+			}
+			return nil, err
 		}
 		if err := p.broadcaster.Action(watch.Added, r); err != nil {
 			klog.ErrorS(err, "failed to broadcast event")

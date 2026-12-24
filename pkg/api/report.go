@@ -145,7 +145,10 @@ func (s *reportStore) Create(ctx context.Context, obj runtime.Object, createVali
 	if !isDryRun {
 		r, err := s.createRep(ctx, rep)
 		if err != nil {
-			return nil, errors.NewAlreadyExists(utils.OpenreportsReportGR, rep.Name)
+			if errors.IsAlreadyExists(err) {
+				return nil, errors.NewAlreadyExists(utils.OpenreportsReportGR, rep.Name)
+			}
+			return nil, err
 		}
 		if err := s.broadcaster.Action(watch.Added, r); err != nil {
 			klog.ErrorS(err, "failed to broadcast event")
