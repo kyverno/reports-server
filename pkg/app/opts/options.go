@@ -81,6 +81,9 @@ func (o *Options) Validate() []error {
 
 func (o *Options) validate() []error {
 	errors := []error{}
+	if o.APIServiceReconcileInterval <= 0 {
+		errors = append(errors, fmt.Errorf("--apiservicereconcileinterval must be greater than zero, got %s", o.APIServiceReconcileInterval))
+	}
 	return errors
 }
 
